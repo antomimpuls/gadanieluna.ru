@@ -26,7 +26,7 @@ const SITE_SETTINGS = {
   'psychicImageURL': 'https://gadanieluna.ru/photo-cfd03ef925354bc9af581c95593fa2cd.jpg',
   'workingHours': 'ежедневно 08:30-21:30',
   'responseTime': '6-14 минут',
-  'metrikaMessengerVisible': true,
+  'metrikaMessengerVisible': false,
   'maxEnabled': true,
   'maxUrl': "https://web.max.ru/:push?userId=28810846"
 };
@@ -1107,12 +1107,7 @@ function initMessengerIntent(){
     const tgButtons = Array.from(document.querySelectorAll('[data-messenger="tg"],[data-telegram],.btn-tg'));
     const attachIntentHandlers = (buttons, type, targetUrl) => {
         buttons.forEach(btn => {
-            const nativeLink = btn.tagName === 'A' && window.__METRIKA_MESSENGER_VISIBLE__ === true;
-            if (nativeLink) {
-                btn.href = targetUrl;
-                btn.target = '_blank';
-                btn.rel = 'noopener noreferrer';
-            } else if (btn.tagName === 'A') {
+            if (btn.tagName === 'A') {
                 btn.removeAttribute('href');
                 btn.removeAttribute('target');
                 btn.removeAttribute('rel');
@@ -1125,16 +1120,15 @@ function initMessengerIntent(){
                     openAgeModal();
                     return;
                 }
-                if (evt && !nativeLink) {
+                if (evt) {
                     evt.preventDefault();
                     evt.stopPropagation();
                 }
-                try { if (window.__siteStatsTracker && typeof window.__siteStatsTracker.track === 'function') { window.__siteStatsTracker.track({channel: type, moduleName: 'direct-click', buttonLabel: type}).catch(function(){}); } } catch (e) {}
-                if (!nativeLink) window.open(targetUrl, '_blank');
+                try { if (window.__siteStatsTracker && typeof window.__siteStatsTracker.track === 'function') { window.__siteStatsTracker.track({channel: type, moduleName: 'direct-click', buttonLabel: type}).catch(function(){}); } } catch (e) {} window.open(targetUrl, '_blank');
             };
             btn.addEventListener('click', openModal);
             btn.addEventListener('keydown', evt => {
-                if (!nativeLink && (evt.key === 'Enter' || evt.key === ' ')) {
+                if (evt.key === 'Enter' || evt.key === ' ') {
                     evt.preventDefault();
                     openModal(evt);
                 }
